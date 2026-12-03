@@ -633,7 +633,7 @@ function hostReveal(){
   const last = H.idx === ROUNDS.length - 1;
   const ha = H.play && H.players.host.ans[H.idx];
   const mine = !H.play ? '' : (!ha ? ' · <span class="no">MC chưa chọn</span>' : ha.pts ? ' · <span class="ok">MC đúng +' + ha.pts + '</span>' : ' · <span class="no">MC sai</span>');
-  if (H.play) ha && ha.c === ROUNDS[H.idx].answer ? Snd.correct() : Snd.wrong();
+  if (H.play && !ROUNDS[H.idx].practice) ha && ha.c === ROUNDS[H.idx].answer ? Snd.correct() : Snd.wrong();
   setBottom('<div class="msg"><span class="muted">Khác biệt: ' + ROUNDS[H.idx].hint + '</span></div>' +
     '<button class="btn ghost" id="hTop">🏆 Xem Top 5</button><button class="btn" id="hNext">' + (last ? 'Công bố kết quả 🎉' : 'Câu tiếp theo →') + '</button>');
   $('hTop').onclick = () => hostBoard(false);
@@ -737,10 +737,10 @@ function pReveal(m, me, silent){
   if (P.scored !== m.idx){ P.gain = me.s - P.score; P.scored = m.idx; }
   const gained = P.gain; P.score = me.s; $('pill').innerHTML = '⭐ <b>' + P.score + '</b>';
   showReveal();
-  if (!silent){ ok ? Snd.correct() : Snd.wrong(); }
   const prac = ROUNDS[G.idx].practice;
-  setBottom('<div class="msg">' + (prac ? (!P.picked ? '<span class="no">⏰ Bạn chưa chọn!</span>' : ok ? '<span class="ok">✅ Đúng rồi!</span>' : '<span class="no">❌ Sai rồi!</span>') + ' <span class="muted">(vòng thử, không tính điểm)</span>' :
-    !P.picked ? '<span class="no">⏰ Bạn chưa chọn!</span> 0 điểm' : ok ? '<span class="ok">✅ Đúng! +' + gained + ' điểm</span>' : '<span class="no">❌ Sai rồi!</span> 0 điểm') +
+  if (!silent && !prac){ ok ? Snd.correct() : Snd.wrong(); }
+  if (prac){ setBottom('<div class="msg"><span class="muted">Khác biệt: ' + ROUNDS[G.idx].hint + '</span></div>'); return; }
+  setBottom('<div class="msg">' + (!P.picked ? '<span class="no">⏰ Bạn chưa chọn!</span> 0 điểm' : ok ? '<span class="ok">✅ Đúng! +' + gained + ' điểm</span>' : '<span class="no">❌ Sai rồi!</span> 0 điểm') +
     '<br><span class="muted">Khác biệt: ' + ROUNDS[G.idx].hint + '</span></div>');
 }
 function pEnd(me){
